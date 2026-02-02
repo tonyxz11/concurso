@@ -1,0 +1,103 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Plataforma de Estudos por Edital (PDF)</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #0b1220;
+  color: #e5e7eb;
+}
+header {
+  background: #020617;
+  padding: 20px;
+  font-size: 24px;
+  font-weight: bold;
+}
+.container {
+  padding: 20px;
+}
+.card {
+  background: #020617;
+  padding: 20px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+button {
+  padding: 10px 14px;
+  background: #2563eb;
+  border: none;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+}
+button:hover { background: #1d4ed8; }
+
+textarea {
+  width: 100%;
+  height: 300px;
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 6px;
+  border: none;
+}
+</style>
+</head>
+<body>
+
+<header>📘 Plataforma de Estudos por Edital (PDF)</header>
+
+<div class="container">
+  <div class="card">
+    <h2>📄 Importar Edital em PDF</h2>
+    <input type="file" id="fileInput" accept="application/pdf">
+    <button onclick="lerPDF()">Ler PDF</button>
+  </div>
+
+  <div class="card">
+    <h2>📚 Conteúdo extraído do edital</h2>
+    <textarea id="textoEdital" placeholder="O texto do edital vai aparecer aqui..."></textarea>
+  </div>
+</div>
+
+<script src="pdf.min.js"></script>
+<script>
+const textoArea = document.getElementById("textoEdital");
+
+function lerPDF() {
+  const file = document.getElementById("fileInput").files[0];
+  if (!file) {
+    alert("Selecione um PDF primeiro.");
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function() {
+    const typedarray = new Uint8Array(this.result);
+
+    pdfjsLib.getDocument(typedarray).promise.then(async function(pdf) {
+      let textoFinal = "";
+
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        const strings = content.items.map(item => item.str).join(" ");
+        textoFinal += strings + "\n\n";
+      }
+
+      textoArea.value = textoFinal;
+      localStorage.setItem("editalTexto", textoFinal);
+    });
+  };
+
+  reader.readAsArrayBuffer(file);
+}
+
+// Carregar texto salvo
+textoArea.value = localStorage.getItem("editalTexto") || "";
+</script>
+
+</body>
+</html>
